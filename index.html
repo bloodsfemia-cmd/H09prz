@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torneo dei Registi: One Shot</title>
+    <style>
+        body { 
+            margin: 0; background: #000; overflow: hidden; font-family: 'Georgia', serif; color: #d4af37; 
+            height: 100vh; display: flex; flex-direction: column; 
+        }
+        /* Barra header in alto (Absolute Cinema) */
+        .header-bar {
+            background: rgba(0,0,0,0.7);
+            padding: 12px 0;
+            text-align: center;
+            font-size: 1.4vw;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #d4af37;
+            width: 100%;
+            z-index: 30;
+        }
+        .main-content { 
+            flex: 1; display: flex; flex-direction: column; 
+        }
+        .container { 
+            flex: 1; display: flex; width: 100%; cursor: pointer; position: relative; 
+        }
+        .box { 
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; 
+            transition: 0.5s; position: relative; border: 1px solid #1a1a1a; padding-top: 10px; 
+        }
+        .box:hover { background: #0a0a0a; }
+        .nome { 
+            font-size: 2vw; text-transform: uppercase; letter-spacing: 2px; text-align: center; 
+            margin: 0 0 10px 0; padding: 8px 15px; background: rgba(0,0,0,0.6); border-radius: 5px; 
+            max-width: 80%; 
+        }
+        .img-container {
+            width: 85%; 
+            height: 55vh; 
+            max-height: 55vh;
+            display: flex; align-items: center; justify-content: center; 
+            overflow: hidden;
+        }
+        .img-regista { 
+            max-width: 100%; 
+            max-height: 100%; 
+            object-fit: contain; 
+            border: 2px solid #d4af37; 
+            box-shadow: 0 0 30px rgba(212,175,55,0.1); 
+        }
+        .vs { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            background: #d4af37; color: #000; padding: 15px; border-radius: 50%; font-weight: bold; 
+            z-index: 10; border: 5px solid #000; 
+        }
+        #contatore { 
+            background: rgba(0,0,0,0.7); 
+            padding: 12px 0; 
+            text-align: center; 
+            font-size: 1.1vw; 
+            border-top: 1px solid #d4af37; 
+            width: 100%; 
+        }
+    </style>
+</head>
+<body>
+<!-- Barra header in alto: Absolute Cinema -->
+<div class="header-bar">Absolute Cinema</div>
+
+<div class="main-content">
+  <div id="game" class="container">
+    <div class="vs">VS</div>
+    
+    <div onclick="scegli(0)" class="box">
+      <p id="nome-sinistro" class="nome"></p>
+      <div class="img-container">
+        <img id="img-sinistra" src="" class="img-regista" referrerpolicy="no-referrer">
+      </div>
+    </div>
+    <div onclick="scegli(1)" class="box">
+      <p id="nome-destro" class="nome"></p>
+      <div class="img-container">
+        <img id="img-destra" src="" class="img-regista" referrerpolicy="no-referrer">
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Barra contatore sotto -->
+<div id="contatore">Registi rimanenti: <span id="num-restanti">0</span></div>
+
+<script>
+  const registi = [
+    {nome: "Fritz Lang", foto: "https://www.album-online.com/photos/prev/MDA4NGQxMA/album_alb3814435.jpg"},
+    {nome: "Roman Polanski", foto: "https://upload.wikimedia.org/wikipedia/commons/2/20/2023.11.13._Roman_Polanski_Photo_Mariusz_Kubik_06.JPG"},
+    {nome: "Brian De Palma", foto: "https://ca-times.brightspotcdn.com/dims4/default/df3efd5/2147483647/strip/true/crop/1024x682+0+0/resize/1200x799!/quality/75/?url=https%3A%2F%2Fcalifornia-times-brightspot.s3.amazonaws.com%2Fec%2F52%2F97f5efb0d15b0866a4ae346a5565%2Fla-1465496345-snap-photo"},
+    {nome: "Jean-Pierre Melville", foto: "https://upload.wikimedia.org/wikipedia/en/5/5e/Jean-Pierre_Melville.jpg"},
+    {nome: "Wes Anderson", foto: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Wes_Anderson-7541.jpg/960px-Wes_Anderson-7541.jpg"},
+    {nome: "Ridley Scott", foto: "http://www.theyshootpictures.com/resources/scottridley01.jpg"},
+    {nome: "Christopher Nolan", foto: "https://upload.wikimedia.org/wikipedia/commons/9/95/Christopher_Nolan_Cannes_2018.jpg"},
+    {nome: "Terrence Malick", foto: "https://upload.wikimedia.org/wikipedia/commons/b/b4/Terrence_Malick%2C_1993.jpg"},
+    {nome: "Nagisa Ōshima", foto: "http://www.theyshootpictures.com/resources/oshimanagisa01.jpg"},
+    {nome: "Ang Lee", foto: "https://upload.wikimedia.org/wikipedia/commons/1/1d/Ang_Lee_-_66eme_Festival_de_Venise_%28Mostra%29_2.jpg"},
+    {nome: "Zhang Yimou", foto: "https://upload.wikimedia.org/wikipedia/commons/9/90/Zhang_Yimou_from_%22Full_River_Red%22_at_Red_Carpet_of_the_Tokyo_International_Film_Festival_2023_%2853347207442%29_%28cropped%29.jpg"},
+    {nome: "Miloš Forman", foto: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Milo%C5%A1_Forman_%28Reykjavik%2C_2009%29_%28cropped%29.jpg/250px-Milo%C5%A1_Forman_%28Reykjavik%2C_2009%29_%28cropped%29.jpg"},
+    {nome: "Ken Loach", foto: "https://upload.wikimedia.org/wikipedia/commons/7/78/Ken_Loach_Cannes_2019.jpg"},
+    {nome: "Ettore Scola", foto: "https://images-cdn.bridgemanimages.com/api/1.0/image/600wm.GIE.68623840.7055475/4829507.jpg"},
+    {nome: "Pier Paolo Pasolini", foto: "http://www.theyshootpictures.com/resources/pasolinipierpaolo02.jpg"},
+    {nome: "James Cameron", foto: "https://the-talks.com/wp-content/uploads/2017/02/JCameron16ab_094.jpg"},
+    {nome: "John Carpenter", foto: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/John_Carpenter_Photo_Op_GalaxyCon_Richmond_2025.jpg/960px-John_Carpenter_Photo_Op_GalaxyCon_Richmond_2025.jpg"},
+    {nome: "William Friedkin", foto: "https://www.newsnationnow.com/wp-content/uploads/sites/108/2023/08/64d16786d383f8.68647906.jpeg?w=2560&h=1440&crop=1"},
+    {nome: "Alfred Hitchcock", foto: "https://images-cdn.bridgemanimages.com/api/1.0/image/600wm.XXX.99601680.7055475/8607520.jpg"},
+    {nome: "Stanley Kubrick", foto: "https://upload.wikimedia.org/wikipedia/commons/8/87/Stanley_Kubrick_%281949_portrait_by_Phillip_Harrington_-_cropped%29.jpg"},
+    {nome: "Orson Welles", foto: "http://www.theyshootpictures.com/resources/wellesorson02.jpg"},
+    {nome: "John Ford", foto: "http://www.theyshootpictures.com/resources/fordjohn02.jpg"},
+    {nome: "Martin Scorsese", foto: "https://storage.googleapis.com/s8partner-pm_wp/1/2020/11/MScorsese_19ms_006-2.jpg"},
+    {nome: "Steven Spielberg", foto: "https://www.hollywoodreporter.com/wp-content/uploads/2023/07/Steven-Spielberg-Headshot-Announcement-Publicity-H-2023.jpg"},
+    {nome: "Francis Ford Coppola", foto: "https://images.seattletimes.com/wp-content/uploads/2024/05/urnpublicidap.org2dbc5c24c3c8587ee7644d5dc78187c5France_Cannes_2024_Megalopolis_Portraits_07833.jpg?d=780x520"},
+    {nome: "Billy Wilder", foto: "https://static.tcm.com/2025-09/billy%20wilder%201200x800.png?w=1200"},
+    {nome: "Howard Hawks", foto: "https://images.mubicdn.net/images/film/322849/cache-726787-1749854990/image-w1280.jpg?size=800x"},
+    {nome: "David Lynch", foto: "https://upload.wikimedia.org/wikipedia/commons/0/00/David_Lynch_Cannes_2017.jpg"},
+    {nome: "Quentin Tarantino", foto: "https://upload.wikimedia.org/wikipedia/commons/0/0b/Quentin_Tarantino_by_Gage_Skidmore.jpg"},
+    {nome: "Charlie Chaplin", foto: "https://images.bauerhosting.com/legacy/media/620e/615f/4a7c/a9e9/275d/a62a/qvBSf6qjaMSf0FukAo6aQCuxE3g.jpg?ar=16%3A9&fit=crop&crop=top&auto=format&w=undefined&q=80"},
+    {nome: "Buster Keaton", foto: "https://www.stripes.com/news/migrated.image.18171_1019213114.jpg/alternates/LANDSCAPE_910/Buster%20Keaton%20famed%20silent-film%20comedian%20poses%20w"},
+    {nome: "Woody Allen", foto: "https://upload.wikimedia.org/wikipedia/commons/8/89/Woody_Allen_Cannes_2016.jpg"},
+    {nome: "Paul Thomas Anderson", foto: "https://media.gq.com/photos/5a383d755f1f364364dd40f9/4:3/w_1999,h_1499,c_limit/P.T.%20Anderson-01.jpg"},
+    {nome: "Federico Fellini", foto: "https://m.media-amazon.com/images/M/MV5BYWEyN2E5YTYtM2VmNi00NjNjLTk0MmQtZGJjMDkyYTdiZmQyXkEyXkFqcGc@._V1_.jpg"},
+    {nome: "Michelangelo Antonioni", foto: "https://upload.wikimedia.org/wikipedia/commons/c/c0/Michelangelo_Antonioni_portrait_%28cropped%29.jpg"},
+    {nome: "Luchino Visconti", foto: "https://focus.independent.ie/thumbor/CtA5c-vmu0-C6ye49ESjBnk7Au0=/0x124:2500x1502/960x640/prod-mh-ireland/45b63f38-c465-11ed-9a44-0210609a3fe2"},
+    {nome: "Sergio Leone", foto: "https://upload.wikimedia.org/wikipedia/it/thumb/7/74/Sergio_Leone_1987.jpg/500px-Sergio_Leone_1987.jpg"},
+    {nome: "Roberto Rossellini", foto: "http://www.theyshootpictures.com/resources/rosselliniroberto01.jpg"},
+    {nome: "Jean-Luc Godard", foto: "https://d3i6fh83elv35t.cloudfront.net/static/2022/09/2022-09-13T081453Z_5556253_RC27GW9VDNMU_RTRMADP_3_FRANCE-PEOPLE-GODARD-e1663082674397-1024x678.jpg"},
+    {nome: "François Truffaut", foto: "https://cdn.artphotolimited.com/images/5ff5a529bd40b83c5a537440/1000x1000/cineaste-francais-francois-truffaut.jpg"},
+    {nome: "Jean Renoir", foto: "https://www.galerie-roger-viollet.fr/image-photo/jean-renoir-1894-1979-french-director-174019-1440-1837688968.jpg"},
+    {nome: "Robert Bresson", foto: "http://www.theyshootpictures.com/resources/bressonrobert01.jpg"},
+    {nome: "Ingmar Bergman", foto: "https://c8.alamy.com/comp/PBXDD9/ingmar-bergman-1918-2007-swedish-film-director-1980-PBXDD9.jpg"},
+    {nome: "Andrei Tarkovsky", foto: "https://www.theculturium.com/wp-content/uploads/2015/08/andrei-tarkovsky-feature-the-culturium.jpg"},
+    {nome: "F.W. Murnau", foto: "https://images.squarespace-cdn.com/content/v1/62f74eae268c635eaa1823cc/005587cd-aced-4ddf-bfab-80fd72378562/Film+Director+FW+Murnau+Portrait.jpg"},
+    {nome: "Luis Buñuel", foto: "http://www.theyshootpictures.com/resources/bunuelluis01.jpg"},
+    {nome: "Krzysztof Kieślowski", foto: "https://api.culture.pl/sites/default/files/styles/1920_auto/public/images/imported/film/portrety/kieslowski%20krzysztof/kieslowski%20krzysztof%20portret%20en%201_2766894.jpg?itok=z34dHiEp"},
+    {nome: "Michael Haneke", foto: "https://m.media-amazon.com/images/M/MV5BMTgxMjc2NTc5M15BMl5BanBnXkFtZTYwNTMxMjE3._V1_FMjpg_UX1000_.jpg"},
+    {nome: "Pedro Almodóvar", foto: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Pedro_Almod%C3%B3var_1988.jpg/250px-Pedro_Almod%C3%B3var_1988.jpg"},
+    {nome: "Akira Kurosawa", foto: "https://thecinematheque.ca/assets/images/films/_large169/kurosawaAkira.jpg"},
+    {nome: "Yasujirō Ozu", foto: "https://www.art-kino.org/storage/media/reziser/5d2d9ba87c8ce287705851.jpg"},
+    {nome: "Kenji Mizoguchi", foto: "http://www.theyshootpictures.com/resources/mizoguchikenji02.jpg"},
+    {nome: "Hayao Miyazaki", foto: "https://kitchener.citynews.ca/wp-content/blogs.dir/sites/3/2024/03/2024022815024-65df91e6954882723e095822jpeg.jpg"},
+    {nome: "Wong Kar-wai", foto: "https://s.yimg.com/ny/api/res/1.2/xYl4HY3Nh_kNikCs2SuP_w--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTYzODtjZj13ZWJw/https://s.yimg.com/cd/resizer/2.0/FIT_TO_WIDTH-w1280/f5f67a8a7fc92f5e4455becdd3d6fd14de3486ec.jpg"},
+    {nome: "Edward Yang", foto: "http://www.theyshootpictures.com/resources/yangedward02.jpg"},
+    {nome: "Hou Hsiao-hsien", foto: "https://variety.com/wp-content/uploads/2015/10/hou-hsiaohsien-the-assassin-director-variety.jpg"},
+    {nome: "Bong Joon-ho", foto: "https://the-talks.com/wp-content/uploads/2020/02/Bong-Joon-ho-01.jpg"},
+    {nome: "Park Chan-wook", foto: "https://variety.com/wp-content/uploads/2023/01/Park-Chan-wood-16x9-1.jpg?w=1024"},
+    {nome: "Abbas Kiarostami", foto: "https://media.npr.org/assets/img/2016/07/07/gettyimages-479185453_wide-c52e0b9f5ab3298a2ba3abad6bd7f57b033fe135.jpg"},
+    {nome: "Satyajit Ray", foto: "https://goldenglobes.com/wp-content/uploads/2023/10/gettyimages-satyajit_ray.jpg"},
+    {nome: "Sidney Lumet", foto: "https://media.gettyimages.com/id/1314625478/photo/sidney-lumet.jpg?s=1024x1024&w=gi&k=20&c=iUy0rQ20mMGSQd7UNYM3MmFjqlewGGgUXEzRe7gqJHc="},
+    {nome: "David Lean", foto: "https://static.independent.co.uk/2024/03/01/10/newFile-2-1.jpg?width=1200&height=900&fit=crop"},
+    {nome: "Vittorio De Sica", foto: "https://upload.wikimedia.org/wikipedia/commons/1/17/Il_generale_Della_Rovere_%281959%29_Vittorio_De_Sica_%28cropped%29.png"},
+    {nome: "Werner Herzog", foto: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Herzog4.jpg/250px-Herzog4.jpg"},
+    {nome: "Carl Theodor Dreyer", foto: "https://www.carlthdreyer.dk/sites/default/files/styles/dfi_scale_1020/public/Dreyer-med-kamera.jpg?itok=Ip9JbCdM"},
+    {nome: "Lars von Trier", foto: "https://i.guim.co.uk/img/media/5c132ae0cc2ddcdf9a67fb84f5875fb89ff63f6b/0_354_6040_3624/master/6040.jpg?width=1200&height=900&quality=85&auto=format&fit=crop&s=8b88b3fac4eabeee9ef0e3d7d356e102"},
+    {nome: "George Lucas", foto: "https://upload.wikimedia.org/wikipedia/commons/a/a0/George_Lucas_cropped_2009.jpg"},
+    {nome: "David Cronenberg", foto: "https://www.rollingstone.com/wp-content/uploads/2025/04/David-Cronenberg-interview-lead.jpg?w=1581&h=1054&crop=1"},
+    {nome: "Michael Mann", foto: "https://directorsseries.files.wordpress.com/2019/12/screen-shot-2015-01-13-at-4-03-04-pm.png?w=768"},
+    {nome: "Sam Peckinpah", foto: "https://media.gettyimages.com/id/2641573/photo/sam-peckinpah.jpg?s=1024x1024&w=gi&k=20&c=xcWmagsUxmuEA-pWoykREGO2OgW1aFS6ZhjfVGauvL8="},
+    {nome: "Jim Jarmusch", foto: "https://ca-times.brightspotcdn.com/dims4/default/d793c21/2147483647/strip/true/crop/4032x3024+0+0/resize/1200x900!/quality/75/?url=https%3A%2F%2Fcalifornia-times-brightspot.s3.amazonaws.com%2Fba%2Fee%2F24c8d0f9478d80c572ae80e4bad0%2Fjim-jarmusch-portrait-sara-driver.jpg"},
+    {nome: "Wim Wenders", foto: "https://www.praemiumimperiale.com/wp-content/uploads/2022/01/2022-05_Wenders-768x512.jpg"},
+    {nome: "Takeshi Kitano", foto: "https://variety.com/wp-content/uploads/2021/06/Kitano-Takeshi-lcr-res.jpg?w=1000&h=563&crop=1"},
+    {nome: "Pedro Costa", foto: "http://www.theyshootpictures.com/resources/costapedro02.jpg"},
+    {nome: "Aki Kaurismäki", foto: "https://thumbs.dreamstime.com/b/director-aki-kaurismaki-28367370.jpg"},
+    {nome: "Béla Tarr", foto: "https://www.rollingstone.com/wp-content/uploads/2026/01/bela-tarr-obit.jpg?w=1581&h=1054&crop=1"},
+    {nome: "Glauber Rocha", foto: "https://gagosian.com/media/images/quarterly/essay-glauber-rocha/X8306US1dLSP_2400x2400.jpg"},
+    {nome: "Ousmane Sembène", foto: "https://thecinematheque.ca/assets/images/films/_large169/OusmaneSembene-1.jpg"},
+    {nome: "Apichatpong Weerasethakul", foto: "https://walker-web.imgix.net/cms/fv2004po_Weerasethakul-1.jpg?auto=format,compress&w=1920&h=1200&fit=crop&dpr=1.5"},
+    {nome: "Abderrahmane Sissako", foto: "https://img.festival-cannes.com/eyJidWNrZXQiOiJtZWRpYSIsImtleSI6InVwbG9hZHNcLzIwMTdcLzAzXC85OTRjODU5YTYyZTdhZmFlZDU3MzhlNzRiMzZjY2E0OS5qcGciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE2MDAsImZpdCI6ImNvdmVyIn19fQ=="}
+  ];
+
+  let inGara = [...registi];
+  inGara.sort(() => Math.random() - 0.5);
+  let vincitoreAttuale = inGara.pop();
+  let sfidanteAttuale;
+
+  function aggiornaSchermata() {
+    if (inGara.length > 0) {
+      sfidanteAttuale = inGara.pop();
+      document.getElementById('img-sinistra').src = vincitoreAttuale.foto;
+      document.getElementById('nome-sinistro').innerText = vincitoreAttuale.nome;
+      document.getElementById('img-destra').src = sfidanteAttuale.foto;
+      document.getElementById('nome-destro').innerText = sfidanteAttuale.nome;
+      document.getElementById('num-restanti').innerText = inGara.length + 1;
+    } else {
+      mostraPodio();
+    }
+  }
+
+  function scegli(lato) {
+    if (lato === 1) {
+      vincitoreAttuale = sfidanteAttuale;
+    }
+    aggiornaSchermata();
+  }
+
+  function mostraPodio() {
+    document.querySelector('.main-content').innerHTML = `
+      <div style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#000; color:#d4af37;">
+        <h1 style="font-size:3vw; letter-spacing:10px;">CAMPIONE ASSOLUTO</h1>
+        <img src="${vincitoreAttuale.foto}" referrerpolicy="no-referrer" style="width:350px; height:500px; border:5px solid #d4af37; object-fit:cover; margin: 30px 0; box-shadow: 0 0 50px rgba(212,175,55,0.5);" onerror="this.src='https://via.placeholder.com/350x500/111/ccc?text=${encodeURIComponent(vincitoreAttuale.nome)}';">
+        <h2 style="font-size:4vw;">${vincitoreAttuale.nome}</h2>
+        <button onclick="location.reload()" style="margin-top:40px; padding:20px 40px; background:transparent; color:#d4af37; border:2px solid #d4af37; cursor:pointer; font-weight:bold; text-transform:uppercase;">Ricomincia Torneo</button>
+      </div>`;
+    document.getElementById('contatore').style.display = 'none';
+  }
+
+  document.getElementById('img-sinistra').onerror = function() {
+    this.src = 'https://via.placeholder.com/400x600/111/ccc?text=' + encodeURIComponent(document.getElementById('nome-sinistro').innerText || 'Regista');
+  };
+  document.getElementById('img-destra').onerror = function() {
+    this.src = 'https://via.placeholder.com/400x600/111/ccc?text=' + encodeURIComponent(document.getElementById('nome-destro').innerText || 'Regista');
+  };
+
+  aggiornaSchermata();
+</script>
+</body>
+</html>
